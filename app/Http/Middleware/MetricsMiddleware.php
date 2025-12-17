@@ -2,10 +2,10 @@
 
 namespace App\Http\Middleware;
 
-use App\Jobs\SaveMetricJob;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
+use App\Jobs\SaveMetricJob;
 
 class MetricsMiddleware
 {
@@ -16,6 +16,7 @@ class MetricsMiddleware
      */
     public function handle(Request $request, Closure $next): Response
     {
+        // dd($request);
         $start = microtime(true);
 
         $response = $next($request);
@@ -29,7 +30,6 @@ class MetricsMiddleware
                 'method' => $request->method(),
                 'path'   => $request->path(),
                 'status' => $response->status(),
-                'tenant' => app('tenant')->key ?? 'default',
             ],
         ]));
 

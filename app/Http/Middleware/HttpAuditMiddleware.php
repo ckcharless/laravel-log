@@ -23,10 +23,6 @@ class HttpAuditMiddleware
         $response = $next($request);
         $duration = (microtime(true) - $start) * 1000;
 
-        if ($response->status() < 400) {
-            return $response;
-        }
-
         dispatch(new SaveHttpAuditJob([
             'request_id'  => $requestId,
             'method'      => $request->method(),
@@ -37,9 +33,8 @@ class HttpAuditMiddleware
             'response'    => $this->safeResponse($response),
             'duration_ms' => round($duration, 2),
             'client_ip'   => $request->ip(),
-            'server_ip'   => $request->server('SERVER_ADDR'),
+            'server_ip'   => $request->server('SERVER_ADDR') ?? $request->server('SERVER_NAME'),
             'server_name' => gethostname(),
-            'tenant_id'   => app('tenant')->key ?? null,
             'created_at'  => now(),
         ]));
 

@@ -66,18 +66,6 @@ class SsoController extends Controller
         // parameter (most providers return a code which you would exchange
         // server-side for user info). If your provider doesn't do this, you
         // should implement a token exchange here.
-        $email = $request->query('email');
-
-        if (! $email) {
-            abort(400, 'SSO provider did not return an email');
-        }
-
-        $user = User::firstOrCreate(
-            ['email' => $email],
-            ['name' => explode('@', $email)[0]]
-        );
-
-        Auth::login($user);
 
         return redirect()->intended(route('dashboard'));
     }
